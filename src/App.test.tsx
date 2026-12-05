@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App.js';
 import { DEMO_DATASETS } from './data/demos.js';
+import { STORAGE_KEY } from './state/savedScenarios.js';
 import { scenarioFromHash } from './state/urlCodec.js';
 import { handleRequest } from './worker/forecast.worker.js';
 import type { ForecastJob, ForecastRunner } from './worker/forecastClient.js';
@@ -77,6 +78,18 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save current scenario' }));
     expect(screen.getByLabelText('Name of saved scenario Steady')).toBeTruthy();
     expect(screen.getByRole('img', { name: /Completion week/ })).toBeTruthy();
+    // Wired to the current scenario and its results: the saved entry holds this demo's history and percentiles.
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as {
+      name: string;
+      question: string;
+      scenario: { history: { count: number }[] };
+      percentiles: { percentile: number; value: number }[];
+    }[];
+    expect(saved).toHaveLength(1);
+    expect(saved[0]!.name).toBe('Steady');
+    expect(saved[0]!.question).toBe('A');
+    expect(saved[0]!.scenario.history.map((w) => w.count)).toEqual(STEADY);
+    expect(saved[0]!.percentiles.map((p) => p.percentile)).toEqual([50, 70, 85, 95]);
     localStorage.clear();
   });
 

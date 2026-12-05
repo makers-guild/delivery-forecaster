@@ -84,4 +84,26 @@ describe('savedScenarios', () => {
     s.setItem(STORAGE_KEY, JSON.stringify([{ nope: 1 }]));
     expect(loadScenarios(s)).toEqual([]);
   });
+
+  it('stores each scenario with the percentile values of its own result (AC-26)', () => {
+    const s = fakeStorage();
+    saveScenario('Plan', defaultScenario(), resA, s);
+    saveScenario('Plan B', { ...defaultScenario(), question: 'B' }, resB, s);
+    const [a, b] = loadScenarios(s);
+    const expectedA = [50, 70, 85, 95].map((p) => (resA.rows.find((r) => r.percentile === p)!.value as { weeks: number }).weeks);
+    const expectedB = [50, 70, 85, 95].map((p) => resB.rows.find((r) => r.percentile === p)!.value as number);
+    expect(a!.percentiles.map((p) => p.value)).toEqual(expectedA);
+    expect(b!.percentiles.map((p) => p.value)).toEqual(expectedB);
+    expect(a!.percentiles.find((p) => p.percentile === 85)!.date).toBe(
+      (resA.rows.find((r) => r.percentile === 85)!.value as { date: string | null }).date,
+    );
+  });
+
+  it('never loads more than 3 scenarios, even if storage holds more', () => {
+    const s = fakeStorage();
+    saveScenario('X', defaultScenario(), resA, s);
+    const [one] = loadScenarios(s);
+    s.setItem(STORAGE_KEY, JSON.stringify([one, one, one, one]));
+    expect(loadScenarios(s)).toHaveLength(3);
+  });
 });
