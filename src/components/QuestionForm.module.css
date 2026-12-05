@@ -1,0 +1,40 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.switch,
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+}
+
+.switch {
+  border: 1px solid currentColor;
+  padding: 0.5rem 0.75rem;
+}
+
+.radio {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.error {
+  color: #b00020;
+  font-size: 0.875rem;
+}
+
+.advanced summary {
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
