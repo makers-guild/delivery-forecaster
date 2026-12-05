@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { healthChecks } from '../engine/health.js';
-import { simulateA, simulateB, weeksToDate } from '../engine/simulate.js';
+import { simulateA, simulateB } from '../engine/simulate.js';
 import { formatDate } from './format.js';
 import { ResultsPanel } from './ResultsPanel.js';
 

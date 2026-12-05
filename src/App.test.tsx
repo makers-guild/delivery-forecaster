@@ -280,3 +280,73 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Print' })).toBeTruthy();
   });
 });
+
+/** Accessible name from aria-label, aria-labelledby, a <label>, or (for buttons) text content. */
+function nameOf(el: Element): string {
+  const aria = el.getAttribute('aria-label')?.trim();
+  if (aria) return aria;
+  const by = el.getAttribute('aria-labelledby');
+  if (by) {
+    const t = by
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+      .trim();
+    if (t) return t;
+  }
+  const labels = (el as HTMLInputElement).labels;
+  if (labels && labels.length > 0) {
+    const t = Array.from(labels)
+      .map((l) => l.textContent ?? '')
+      .join(' ')
+      .trim();
+    if (t) return t;
+  }
+  if (el.tagName === 'BUTTON') return (el.textContent ?? '').trim();
+  return '';
+}
+
+describe('accessibility (AC-29)', () => {
+  const audit = () => {
+    const controls = Array.from(document.querySelectorAll('input, select, textarea, button'));
+    expect(controls.length).toBeGreaterThan(5);
+    const unnamed = controls.filter((c) => !nameOf(c)).map((c) => c.outerHTML.slice(0, 120));
+    expect(unnamed).toEqual([]);
+    // Keyboard reachable: no positive or negative tabindex on controls.
+    const bad = controls.filter((c) => c.getAttribute('tabindex') !== null && c.getAttribute('tabindex') !== '0');
+    expect(bad).toEqual([]);
+  };
+
+  it('every control has an accessible name, across every input tab', async () => {
+    const { runner, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await settle();
+    await sentence();
+    audit();
+    fireEvent.click(screen.getByRole('tab', { name: 'CSV' }));
+    fireEvent.change(screen.getByLabelText('Paste CSV text'), { target: { value: 'Completed\n05/01/2026\nbad' } });
+    audit();
+    for (const t of screen.getAllByRole('tab')) {
+      fireEvent.click(t);
+      audit();
+    }
+  });
+});
+
+describe('performance (AC-7)', () => {
+  it('10,000 runs finish well under a second in the engine', () => {
+    const run = () =>
+      handleRequest({
+        id: 1,
+        question: 'A',
+        input: { sample: ROLLER, remaining: 60, startDate: TODAY, seed: 7, runs: 10000 },
+      });
+    run();
+    const t0 = performance.now();
+    const res = run();
+    const ms = performance.now() - t0;
+    expect(res.ok).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  });
+});
