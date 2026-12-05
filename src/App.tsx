@@ -4,6 +4,7 @@ import { DemoPicker } from './components/DemoPicker.js';
 import { QuestionForm } from './components/QuestionForm.js';
 import { ResultsPanel } from './components/ResultsPanel.js';
 import { RunChart } from './components/RunChart.js';
+import { ShareBar } from './components/ShareBar.js';
 import { WeeklyTable } from './components/WeeklyTable.js';
 import { healthChecks } from './engine/health.js';
 import { selectSample, weekStart } from './engine/history.js';
@@ -200,6 +201,7 @@ export function App({ runner, today }: AppProps = {}) {
           message={forecast.message}
           warnings={warnings}
         />
+        {forecast.result && <ShareBar scenario={scenario} result={forecast.result} warnings={warnings} />}
       </section>
     </main>
   );
