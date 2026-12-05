@@ -14,7 +14,7 @@ const start = '2026-01-05';
 
 const countWhere = (xs: ArrayLike<number>, pred: (x: number) => boolean) => {
   let c = 0;
-  for (let i = 0; i < xs.length; i++) if (pred(xs[i])) c++;
+  for (let i = 0; i < xs.length; i++) if (pred(xs[i]!)) c++;
   return c;
 };
 
@@ -33,7 +33,7 @@ describe('simulateA', () => {
 
   it('tolerance: 50 at 10% growth needs 55 items, not 56', () => {
     const r = simulateA({ sample: [5], remaining: 50, startDate: start, seed: 1, growth: { low: 10, high: 10 } });
-    expect(r.rows[0].value.weeks).toBe(11);
+    expect(r.rows[0]!.value.weeks).toBe(11);
   });
 
   it('AC-2: same data and seed give identical results and percentiles; another seed differs', () => {
@@ -57,11 +57,11 @@ describe('simulateA', () => {
       const inp = { sample: [0, 3, 8, 5, 2, 9, 1], remaining: { low: 30, high: 60 }, startDate: start, seed };
       const base = simulateA(inp);
       const grown = simulateA({ ...inp, growth: { low: 10, high: 20 } });
-      expect(grown.rows[0].value.weeks).toBeGreaterThanOrEqual(base.rows[0].value.weeks);
-      expect(grown.rows[0].value.date! >= base.rows[0].value.date!).toBe(true);
+      expect(grown.rows[0]!.value.weeks).toBeGreaterThanOrEqual(base.rows[0]!.value.weeks);
+      expect(grown.rows[0]!.value.date! >= base.rows[0]!.value.date!).toBe(true);
       // Same week draws per run, and growth only ever adds items, so no run finishes earlier.
       for (let i = 0; i < base.results.length; i++) {
-        expect(grown.results[i]).toBeGreaterThanOrEqual(base.results[i]);
+        expect(grown.results[i]).toBeGreaterThanOrEqual(base.results[i]!);
       }
     }
   });
@@ -96,7 +96,7 @@ describe('simulateA', () => {
   it('range remaining draws each whole number in low..high uniformly', () => {
     const r = simulateA({ sample: [1], remaining: { low: 1, high: 4 }, startDate: start, seed: 7, runs: 4000 });
     const counts = [0, 0, 0, 0, 0];
-    for (const w of r.results) counts[w]++;
+    for (const w of r.results) counts[w]!++;
     expect(counts[0]).toBe(0);
     for (let i = 1; i <= 4; i++) expect(counts[i]).toBeGreaterThan(850);
   });
@@ -113,17 +113,17 @@ describe('simulateA', () => {
     const r = simulateA({ sample: [0, 0, 1], remaining: 100000, startDate: start, seed: 1, runs: 20 });
     for (const v of r.results) expect(v).toBe(CAPPED);
     expect(CAPPED).toBe(MAX_WEEKS + 1);
-    expect(r.rows[0].value.capped).toBe(true);
-    expect(r.rows[0].value.date).toBeNull();
+    expect(r.rows[0]!.value.capped).toBe(true);
+    expect(r.rows[0]!.value.date).toBeNull();
   });
 
   it('cap boundary: finishing in exactly 1000 weeks is not capped, 1001 is', () => {
     const exact = simulateA({ sample: [1], remaining: 1000, startDate: start, seed: 1, runs: 5 });
     expect(Array.from(exact.results).every((v) => v === 1000)).toBe(true);
-    expect(exact.rows[0].value.capped).toBe(false);
+    expect(exact.rows[0]!.value.capped).toBe(false);
     const over = simulateA({ sample: [1], remaining: 1001, startDate: start, seed: 1, runs: 5 });
     expect(Array.from(over.results).every((v) => v === CAPPED)).toBe(true);
-    expect(over.rows[0].value.capped).toBe(true);
+    expect(over.rows[0]!.value.capped).toBe(true);
   });
 
   it('AC-18: default is 10,000 runs', () => {
@@ -184,7 +184,7 @@ describe('simulateB', () => {
   it('flags a date less than a week away', () => {
     const r = simulateB({ sample: [5], startDate: start, targetDate: '2026-01-11', seed: 1 });
     expect(r.lessThanAWeek).toBe(true);
-    expect(r.rows[0].value).toBe(0);
+    expect(r.rows[0]!.value).toBe(0);
   });
 
   it('a date exactly one week away is not flagged and counts one week', () => {
@@ -196,7 +196,7 @@ describe('simulateB', () => {
 
   it('growth divides and floors', () => {
     const r = simulateB({ sample: [5], startDate: start, targetDate: '2026-02-02', seed: 1, growth: { low: 10, high: 10 } });
-    expect(r.rows[0].value).toBe(Math.floor(20 / 1.1));
+    expect(r.rows[0]!.value).toBe(Math.floor(20 / 1.1));
   });
 
   it('AC-16: each row is the largest item count with at least p% of runs finishing that many or more', () => {

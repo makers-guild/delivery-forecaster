@@ -52,7 +52,7 @@ export interface ResultB {
 
 function parseIso(s: string): number {
   const [y, m, d] = s.split('-').map(Number);
-  return Date.UTC(y, m - 1, d);
+  return Date.UTC(y!, m! - 1, d!);
 }
 
 export function addDays(iso: string, days: number): string {
@@ -89,7 +89,7 @@ export function simulateA(input: QuestionAInput): ResultA {
     let done = 0;
     let w = 0;
     while (done < target && w < MAX_WEEKS) {
-      done += sample[Math.floor(weeks() * len)];
+      done += sample[Math.floor(weeks() * len)]!;
       w++;
     }
     results[r] = done >= target ? w : CAPPED;
@@ -111,7 +111,7 @@ export function simulateB(input: QuestionBInput): ResultB {
   for (let r = 0; r < runs; r++) {
     const { weeks, ranges } = runStreams(seed, r);
     let total = 0;
-    for (let w = 0; w < weeksN; w++) total += sample[Math.floor(weeks() * len)];
+    for (let w = 0; w < weeksN; w++) total += sample[Math.floor(weeks() * len)]!;
     results[r] = Math.floor(total / growthFactor(ranges, input.growth) + EPS);
   }
   const rows = PERCENTILES.map((p) => ({ percentile: p, value: percentileB(results, p) }));

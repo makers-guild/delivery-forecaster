@@ -6,7 +6,7 @@ const data = Array.from({ length: 100 }, (_, i) => i + 1);
 
 const countWhere = (xs: ArrayLike<number>, pred: (x: number) => boolean) => {
   let c = 0;
-  for (let i = 0; i < xs.length; i++) if (pred(xs[i])) c++;
+  for (let i = 0; i < xs.length; i++) if (pred(xs[i]!)) c++;
   return c;
 };
 
