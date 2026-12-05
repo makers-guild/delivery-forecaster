@@ -228,13 +228,21 @@ it('keyboard End, Home and ArrowDown work on the handles without crossing (AC-29
 
 // AC-30: the chart uses a single colour family (blues, plus neutral greys).
 it('uses one blue colour family in the chart styles (AC-30)', () => {
+  // The stylesheet uses theme tokens only (see theme.test.ts), so resolve each var(--token) to its light value.
   const css = readStyles();
-  const hexes = [...css.matchAll(/#([0-9a-fA-F]{6})(?![0-9a-fA-F])/g)].map((m) => m[1]!);
-  expect(hexes.length).toBeGreaterThan(0);
-  for (const hex of hexes) {
-    const hue = hueOf(hex);
-    if (Number.isNaN(hue)) continue;
-    expect(hue, `#${hex} hue`).toBeGreaterThanOrEqual(200);
-    expect(hue, `#${hex} hue`).toBeLessThanOrEqual(230);
+  const theme = readFileSync(resolve(process.cwd(), 'src/styles/theme.css'), 'utf8');
+  const rootBlock = /:root\s*\{([^}]*)\}/.exec(theme)![1]!;
+  const tokens = new Map<string, string>();
+  for (const m of rootBlock.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b/g)) tokens.set(m[1]!, m[2]!.slice(1));
+  const used = [...css.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1]!);
+  expect(used).toContain('chart-accent');
+  expect(used).toContain('chart-muted-2');
+  for (const name of used) {
+    const hex = tokens.get(name);
+    expect(hex, `--${name} is defined as a hex colour`).toBeDefined();
+    const hue = hueOf(hex!);
+    if (Number.isNaN(hue)) continue; // neutral text and grid greys
+    expect(hue, `--${name} (#${hex}) hue`).toBeGreaterThanOrEqual(200);
+    expect(hue, `--${name} (#${hex}) hue`).toBeLessThanOrEqual(230);
   }
 });

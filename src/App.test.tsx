@@ -307,8 +307,10 @@ function nameOf(el: Element): string {
 }
 
 describe('accessibility (AC-29)', () => {
+  // Native controls plus the ARIA widgets built from divs and spans (window sliders, run chart weeks, tabs).
+  const CONTROL_SELECTOR = 'input, select, textarea, button, [role="slider"], [role="button"], [role="tab"]';
   const audit = () => {
-    const controls = Array.from(document.querySelectorAll('input, select, textarea, button'));
+    const controls = Array.from(document.querySelectorAll(CONTROL_SELECTOR));
     expect(controls.length).toBeGreaterThan(5);
     const unnamed = controls.filter((c) => !nameOf(c)).map((c) => c.outerHTML.slice(0, 120));
     expect(unnamed).toEqual([]);
@@ -316,6 +318,19 @@ describe('accessibility (AC-29)', () => {
     const bad = controls.filter((c) => c.getAttribute('tabindex') !== null && c.getAttribute('tabindex') !== '0');
     expect(bad).toEqual([]);
   };
+
+  it('the run chart sliders and week toggles are included in the audit and are named (AC-29, AC-13, AC-14)', async () => {
+    const { runner, jobs, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await waitFor(() => expect(lastSample(jobs)).toEqual(STEADY));
+    await settle();
+    await sentence();
+    const widgets = Array.from(document.querySelectorAll('[role="slider"], [role="button"][data-testid^="week-"]'));
+    expect(widgets.length).toBe(STEADY.length + 2);
+    expect(widgets.filter((w) => !nameOf(w))).toEqual([]);
+    audit();
+  });
 
   it('every control has an accessible name, across every input tab', async () => {
     const { runner, settle } = makeRunner();
