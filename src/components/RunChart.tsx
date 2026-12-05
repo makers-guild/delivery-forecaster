@@ -80,7 +80,7 @@ export function RunChart({ weeks, window: win, excluded, onWindowChange, onToggl
         aria-valuemin={h === 'start' ? 0 : win.start}
         aria-valuemax={h === 'start' ? win.end : last}
         aria-valuenow={idx}
-        aria-valuetext={`${label}: week of ${weeks[idx].label} (week ${idx + 1} of ${n})`}
+        aria-valuetext={`${label}: week of ${weeks[idx]?.label ?? ''} (week ${idx + 1} of ${n})`}
         className={styles.handle}
         onKeyDown={onHandleKey(h)}
         onPointerDown={(e) => {

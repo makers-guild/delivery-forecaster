@@ -34,7 +34,8 @@ const sampledIn = (s: Scenario) => toEngineInput(s).sample;
 
 /** Hue in degrees of a #rrggbb colour, or NaN for a neutral grey. */
 function hueOf(hex: string): number {
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const ch = (i: number) => parseInt(hex.replace('#', '').slice(i, i + 2), 16) / 255;
+  const [r, g, b] = [ch(0), ch(2), ch(4)] as [number, number, number];
   const max = Math.max(r, g, b);
   const d = max - Math.min(r, g, b);
   if (d === 0) return NaN;
