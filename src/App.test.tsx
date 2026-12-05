@@ -69,6 +69,9 @@ describe('App', () => {
     render(<App runner={makeRunner().runner} today={TODAY} />);
     expect(screen.getByRole('heading', { name: 'Why this works' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Replay' })).toBeTruthy();
+    expect(screen.getByTestId('why-chart')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Animated example of 20 simulation runs/ })).toBeTruthy();
+    expect(screen.getByText('Show the runs as a table', { selector: 'summary' })).toBeTruthy();
   });
 
   it('forecasts from a demo dataset and shows the run chart (AC-12)', async () => {
