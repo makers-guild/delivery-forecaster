@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App.js';
 import { DEMO_DATASETS } from './data/demos.js';
+import { STORAGE_KEY } from './state/savedScenarios.js';
 import { scenarioFromHash } from './state/urlCodec.js';
 import { handleRequest } from './worker/forecast.worker.js';
 import type { ForecastJob, ForecastRunner } from './worker/forecastClient.js';
@@ -63,6 +64,33 @@ describe('App', () => {
   it('shows the title', () => {
     render(<App runner={makeRunner().runner} today={TODAY} />);
     expect(screen.getByRole('heading', { name: 'When Will It Be Done?' })).toBeTruthy();
+  });
+
+  it('shows the compare panel and can save the current forecast (AC-26)', async () => {
+    localStorage.clear();
+    const { runner, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    expect(screen.getByRole('region', { name: 'Compare scenarios' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await settle();
+    await sentence();
+    fireEvent.change(screen.getByLabelText('Scenario name'), { target: { value: 'Steady' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save current scenario' }));
+    expect(screen.getByLabelText('Name of saved scenario Steady')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Completion week/ })).toBeTruthy();
+    // Wired to the current scenario and its results: the saved entry holds this demo's history and percentiles.
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as {
+      name: string;
+      question: string;
+      scenario: { history: { count: number }[] };
+      percentiles: { percentile: number; value: number }[];
+    }[];
+    expect(saved).toHaveLength(1);
+    expect(saved[0]!.name).toBe('Steady');
+    expect(saved[0]!.question).toBe('A');
+    expect(saved[0]!.scenario.history.map((w) => w.count)).toEqual(STEADY);
+    expect(saved[0]!.percentiles.map((p) => p.percentile)).toEqual([50, 70, 85, 95]);
+    localStorage.clear();
   });
 
   it('forecasts from a demo dataset and shows the run chart (AC-12)', async () => {

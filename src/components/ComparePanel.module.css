@@ -1,0 +1,23 @@
+.panel { margin: 1rem 0; }
+.hint { color: var(--text-muted); margin: 0.4rem 0; }
+.saveRow { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; }
+.saveRow label { display: flex; flex-direction: column; gap: 0.2rem; }
+.alert { background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 1rem; }
+.list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.5rem; }
+.row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.kind { color: var(--text-muted); font-size: 0.9rem; }
+.figure { margin: 1rem 0; }
+.switch { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.switch button[aria-pressed='true'] { background: var(--chart-accent); color: var(--surface); }
+.svg { width: 100%; height: auto; max-width: 40rem; }
+.axis { stroke: var(--chart-grid); }
+.tick { fill: var(--text-muted); font-size: 10px; }
+.line { stroke: currentColor; stroke-width: 2; }
+.dot { fill: currentColor; }
+.lineLabel { fill: currentColor; font-size: 10px; }
+.muted { color: var(--chart-muted-1); }
+.muted .line { stroke-width: 1.5; }
+.hot { color: var(--chart-accent); }
+.hot .line { stroke-width: 3.5; }
+.hot .lineLabel { font-weight: 700; }
+.legend { color: var(--text-muted); font-size: 0.9rem; }

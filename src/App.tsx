@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
+import { ComparePanel } from './components/ComparePanel.js';
 import { CsvImport } from './components/CsvImport.js';
 import { DemoPicker } from './components/DemoPicker.js';
 import { QuestionForm } from './components/QuestionForm.js';
@@ -202,6 +203,11 @@ export function App({ runner, today }: AppProps = {}) {
           warnings={warnings}
         />
         {forecast.result && <ShareBar scenario={scenario} result={forecast.result} warnings={warnings} />}
+      </section>
+
+      <section className={styles.section}>
+        <h2>Compare scenarios</h2>
+        <ComparePanel scenario={scenario} result={forecast.result} />
       </section>
     </main>
   );
