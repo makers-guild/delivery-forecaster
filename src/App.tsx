@@ -44,6 +44,13 @@ function addDays(iso: string, days: number): string {
   return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }
 
+/** The date where the user is, not in UTC. */
+function localToday(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
 function toWeeks(history: WeekCount[]): ScenarioWeek[] {
   return history.map((w) => ({ start: w.start, label: weekLabel(w.start), count: w.count }));
 }
@@ -58,8 +65,8 @@ function weeksFromCounts(counts: number[], today: string): ScenarioWeek[] {
 }
 
 export function App({ runner, today }: AppProps = {}) {
-  const todayIso = useMemo(() => today ?? new Date().toISOString().slice(0, 10), [today]);
-  const [scenario, dispatch] = useReducer(scenarioReducer, undefined, defaultScenario);
+  const todayIso = useMemo(() => today ?? localToday(), [today]);
+  const [scenario, dispatch] = useReducer(scenarioReducer, todayIso, defaultScenario);
   const [tab, setTab] = useState<Tab>('demo');
   const [hashState, setHashState] = useState<'loading' | 'ready'>(() =>
     typeof window !== 'undefined' && /^#?s=./.test(window.location.hash) ? 'loading' : 'ready',

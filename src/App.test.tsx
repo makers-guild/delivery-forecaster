@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App.js';
 import { DEMO_DATASETS } from './data/demos.js';
 import { STORAGE_KEY } from './state/savedScenarios.js';
-import { scenarioFromHash } from './state/urlCodec.js';
+import { defaultScenario } from './state/scenario.js';
+import { scenarioFromHash, scenarioToHash } from './state/urlCodec.js';
 import { handleRequest } from './worker/forecast.worker.js';
 import type { ForecastJob, ForecastRunner } from './worker/forecastClient.js';
 
@@ -437,5 +438,23 @@ describe('performance (AC-7)', () => {
     const ms = performance.now() - t0;
     expect(res.ok).toBe(true);
     expect(ms).toBeLessThan(1000);
+  });
+});
+
+describe('default dates', () => {
+  const dates = (c: HTMLElement) => [...c.querySelectorAll<HTMLInputElement>('input[type=date]')].map((i) => i.value);
+
+  it('starts today and targets 8 weeks later (AC-15, AC-16)', () => {
+    const { container } = render(<App runner={makeRunner().runner} today={TODAY} />);
+    expect(dates(container)).toEqual([TODAY]);
+    fireEvent.click(screen.getByLabelText(/Question B/));
+    expect(dates(container)).toEqual([TODAY, '2026-08-05']);
+  });
+
+  it('keeps the dates saved in a shared link (AC-6)', async () => {
+    const shared = { ...defaultScenario('2025-03-03'), question: 'B' as const };
+    window.history.replaceState(null, '', await scenarioToHash(shared));
+    const { container } = render(<App runner={makeRunner().runner} today={TODAY} />);
+    await waitFor(() => expect(dates(container)).toEqual(['2025-03-03', '2025-04-28']));
   });
 });

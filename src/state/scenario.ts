@@ -47,8 +47,16 @@ export const DEFAULT_SCENARIO: Scenario = {
   runs: DEFAULT_RUNS,
 };
 
-export function defaultScenario(): Scenario {
-  return { ...DEFAULT_SCENARIO, history: [], window: { ...DEFAULT_SCENARIO.window }, excluded: [] };
+const TARGET_DAYS = 56;
+
+function addDays(iso: string, days: number): string {
+  return new Date(Date.parse(iso) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** With `today` (YYYY-MM-DD) the forecast starts then and targets 8 weeks later. Without it, the dates are fixed. */
+export function defaultScenario(today?: string): Scenario {
+  const dates = today ? { startDate: today, targetDate: addDays(today, TARGET_DAYS) } : {};
+  return { ...DEFAULT_SCENARIO, ...dates, history: [], window: { ...DEFAULT_SCENARIO.window }, excluded: [] };
 }
 
 export type ScenarioAction =
