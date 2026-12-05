@@ -1,0 +1,15 @@
+.figure { margin: 0; }
+.svg { width: 100%; height: auto; touch-action: none; }
+.empty { color: #555; }
+.axis { stroke: #7a8aa0; stroke-width: 1; }
+.tick { font-size: 10px; fill: #3d4b5f; }
+.hit { fill: transparent; }
+.bar { fill: #1f5fa8; }
+.grey .bar { fill: #b9c2cf; }
+.strike { stroke: #5b6675; stroke-width: 1.5; }
+.week { cursor: pointer; }
+.week:focus-visible, .handle:focus-visible { outline: 3px solid #0b2e57; outline-offset: 1px; }
+.handle { cursor: ew-resize; }
+.handleLine { stroke: #0b2e57; stroke-width: 2; }
+.handleGrip { fill: #0b2e57; }
+.caption { font-size: 0.875rem; color: #3d4b5f; margin: 0.25rem 0 0.5rem; }
