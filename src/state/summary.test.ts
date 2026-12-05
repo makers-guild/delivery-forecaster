@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatDate } from '../components/format.js';
 import { simulateA, simulateB } from '../engine/simulate.js';
 import { defaultScenario } from './scenario.js';
 import type { Scenario } from './scenario.js';
@@ -39,6 +40,18 @@ describe('buildSummary (AC-24)', () => {
     expect(text).toContain('How many items can we finish by 2 March 2026?');
     expect(text).toMatch(/- 85%: at least \d+ items/);
     expect(text).toMatch(/We're 85% confident of completing at least \d+ items by 2 March 2026\./);
+  });
+
+  it('Question A: lists 50, 70, 85, 95 in order and the sentence uses the 85% date', () => {
+    const result = simulateA({ sample, startDate: base.startDate, seed: base.seed, remaining: { low: 40, high: 50 } });
+    const text = buildSummary({ scenario: base, result, warnings: [], link });
+    const percentLines = text.split('\n').filter((l) => /^- (50|70|85|95)%:/.test(l));
+    expect(percentLines.map((l) => l.slice(2, l.indexOf('%')))).toEqual(['50', '70', '85', '95']);
+    const row85 = result.rows.find((r) => r.percentile === 85)!;
+    expect(row85.value.capped).toBe(false);
+    const date85 = formatDate(row85.value.date!);
+    expect(text).toContain(`- 85%: ${date85}`);
+    expect(text).toContain(`We're 85% confident of finishing by ${date85}.`);
   });
 
   it('lists warnings and scope change', () => {

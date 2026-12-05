@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { simulateA } from '../engine/simulate.js';
 import { defaultScenario } from '../state/scenario.js';
@@ -46,6 +46,26 @@ describe('ShareBar (AC-24, AC-25, AC-29)', () => {
     render(<ShareBar scenario={scenario} result={result} warnings={[]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Copy summary' }));
     expect(await screen.findByText(/Could not copy/)).toBeTruthy();
+  });
+
+  it('reports a failed copy when the browser has no clipboard', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<ShareBar scenario={scenario} result={result} warnings={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    expect(await screen.findByText(/Could not copy/)).toBeTruthy();
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('every share control is a native, labelled button and the status is a live region (AC-29)', () => {
+    render(<ShareBar scenario={scenario} result={result} warnings={[]} />);
+    const bar = screen.getByRole('group', { name: 'Share' });
+    const buttons = within(bar).getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Copy summary', 'Copy link', 'Print']);
+    for (const b of buttons) {
+      expect(b.tagName).toBe('BUTTON');
+      expect(b.getAttribute('type')).toBe('button');
+    }
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('Print calls window.print', () => {
