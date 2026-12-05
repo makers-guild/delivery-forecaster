@@ -28,7 +28,7 @@ const printBlock = blockAfter(print, '@media print');
 function hideSelectors(): string {
   const m = printBlock.match(/([^{}]+)\{\s*display:\s*none\s*!important;?\s*\}/);
   if (!m) throw new Error('no display:none rule inside @media print');
-  return m[1];
+  return m[1] as string;
 }
 
 describe('AC-25: printing gives a print-friendly view', () => {
