@@ -229,4 +229,17 @@ describe('App', () => {
     expect(screen.getByTestId('week-5').getAttribute('data-state')).toBe('excluded');
     expect(screen.getByTestId('week-0').getAttribute('data-state')).toBe('outside window');
   });
+
+  it('shows the share bar with a forecast (AC-24, AC-25)', async () => {
+    const { runner, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    expect(screen.queryByRole('group', { name: 'Share' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await settle();
+    await sentence();
+    const bar = await screen.findByRole('group', { name: 'Share' });
+    expect(bar.querySelectorAll('button').length).toBe(3);
+    expect(screen.getByRole('button', { name: 'Copy summary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Print' })).toBeTruthy();
+  });
 });
