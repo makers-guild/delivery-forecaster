@@ -23,7 +23,7 @@ export function parseCsv(text: string): ParsedCsv {
   let line = 1;
   let start: number | null = null;
   const starts: number[] = [];
-  const src = text.replace(/^﻿/, '');
+  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const endRow = () => {
     row.push(field);
     field = '';

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -172,5 +173,28 @@ describe('task: calm typography, visible focus, and the visually-hidden class', 
     expect(hidden).toMatch(/height:\s*1px/);
     expect(hidden).toMatch(/overflow:\s*hidden/);
     expect(hidden).not.toMatch(/display:\s*none/);
+  });
+});
+
+describe('AC-27: component styles follow light and dark mode', () => {
+  // Component CSS must take its colours from the theme tokens (var(--...)), so the dark
+  // theme applies. A hard-coded hex or rgb() value stays the same in dark mode.
+  const stylesDir = fileURLToPath(new URL('..', import.meta.url));
+  const componentsDir = join(stylesDir, 'components');
+  const moduleFiles = [
+    ...readdirSync(componentsDir).filter((f) => f.endsWith('.module.css')).map((f) => join(componentsDir, f)),
+    join(stylesDir, 'App.module.css'),
+  ];
+
+  it('finds the component stylesheets to check', () => {
+    expect(moduleFiles.length).toBeGreaterThan(5);
+  });
+
+  it.each(moduleFiles.map((f) => [f.slice(stylesDir.length)]))('%s takes its colours from theme tokens', (name) => {
+    const file = join(stylesDir, name as string);
+    // A var() fallback such as var(--danger, #b3261e) is a token, so it is removed before the check.
+    const css = readFileSync(file, 'utf8').replace(/var\([^()]*\)/g, '');
+    const literals = css.match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/g) ?? [];
+    expect(literals, `hard-coded colours in ${name}`).toEqual([]);
   });
 });

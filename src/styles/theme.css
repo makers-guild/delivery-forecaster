@@ -6,6 +6,7 @@
   --text-muted: #52606d;
   --border: #d3d9df;
   --focus: #0b5cad;
+  --danger: #b00020;
   /* One colour family (blue): strong accent for the recommended 85%, muted tints for the rest. */
   --chart-accent: #0b5cad;
   --chart-muted-1: #8fb4dc;
@@ -23,6 +24,7 @@
     --text-muted: #a7b2bd;
     --border: #3a4551;
     --focus: #7db8f2;
+    --danger: #ff8a95;
     --chart-accent: #6ab0f3;
     --chart-muted-1: #3f6e9c;
     --chart-muted-2: #2f526f;

@@ -86,7 +86,6 @@ export function App({ runner, today }: AppProps = {}) {
       active = false;
     };
     // Runs once on start.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep the hash in step with the scenario.
