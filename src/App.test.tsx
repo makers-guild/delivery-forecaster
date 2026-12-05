@@ -65,6 +65,21 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'When Will It Be Done?' })).toBeTruthy();
   });
 
+  it('shows the compare panel and can save the current forecast (AC-26)', async () => {
+    localStorage.clear();
+    const { runner, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    expect(screen.getByRole('region', { name: 'Compare scenarios' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await settle();
+    await sentence();
+    fireEvent.change(screen.getByLabelText('Scenario name'), { target: { value: 'Steady' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save current scenario' }));
+    expect(screen.getByLabelText('Name of saved scenario Steady')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Completion week/ })).toBeTruthy();
+    localStorage.clear();
+  });
+
   it('forecasts from a demo dataset and shows the run chart (AC-12)', async () => {
     const { runner, jobs, settle } = makeRunner();
     render(<App runner={runner} today={TODAY} />);
