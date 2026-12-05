@@ -1,0 +1,37 @@
+.details {
+  margin-top: 0.5rem;
+}
+
+.summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.table {
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.table th,
+.table td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+}
+
+.table th {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.caption {
+  text-align: left;
+  color: var(--text-muted);
+}
+
+@media print {
+  .summary {
+    display: none;
+  }
+}

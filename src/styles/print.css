@@ -1,0 +1,46 @@
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --text: #000000;
+    --text-muted: #333333;
+    --border: #999999;
+    --chart-accent: #0b5cad;
+    --chart-muted-1: #8fb4dc;
+    --chart-muted-2: #b9d1ea;
+    --chart-muted-3: #dce8f4;
+    --chart-grid: #999999;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Hide controls; keep results. */
+  button,
+  input,
+  select,
+  textarea,
+  nav,
+  [data-no-print],
+  .no-print {
+    display: none !important;
+  }
+
+  svg,
+  table {
+    break-inside: avoid;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
