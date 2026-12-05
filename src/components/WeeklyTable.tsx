@@ -6,6 +6,8 @@ export interface WeeklyTableProps {
   weeks: number[];
   /** Called with the validated counts when the user applies. */
   onApply: (weeks: number[]) => void;
+  /** Change this to force a re-seed from `weeks` (e.g. on every demo load). */
+  resetKey?: unknown;
 }
 
 /** Only whole numbers of 0 or more are valid. */
@@ -13,13 +15,13 @@ export function isValidCount(text: string): boolean {
   return /^\d+$/.test(text.trim());
 }
 
-export function WeeklyTable({ weeks, onApply }: WeeklyTableProps) {
+export function WeeklyTable({ weeks, onApply, resetKey }: WeeklyTableProps) {
   const [draft, setDraft] = useState<string[]>(() => weeks.map(String));
-  const [synced, setSynced] = useState(weeks);
+  const [synced, setSynced] = useState({ weeks, resetKey });
 
   // Re-seed the draft when a new dataset arrives from outside (e.g. a demo).
-  if (synced !== weeks) {
-    setSynced(weeks);
+  if (synced.weeks !== weeks || synced.resetKey !== resetKey) {
+    setSynced({ weeks, resetKey });
     setDraft(weeks.map(String));
   }
 

@@ -12,16 +12,18 @@ afterEach(cleanup);
 function Harness() {
   const [weeks, setWeeks] = useState<number[]>([]);
   const [loaded, setLoaded] = useState<string>('none');
+  const [loads, setLoads] = useState(0);
   return (
     <>
       <DemoPicker
         onLoad={(d: DemoDataset) => {
           setLoaded(d.name);
           setWeeks(d.weeks);
+          setLoads((n) => n + 1);
         }}
       />
       <p data-testid="loaded">{loaded}</p>
-      <WeeklyTable weeks={weeks} onApply={vi.fn()} />
+      <WeeklyTable weeks={weeks} resetKey={loads} onApply={vi.fn()} />
     </>
   );
 }
