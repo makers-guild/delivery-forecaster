@@ -1,0 +1,4 @@
+.table { border-collapse: collapse; margin: 1rem 0; min-width: 18rem; }
+.caption { text-align: left; font-weight: 600; margin-bottom: 0.3rem; }
+.table th, .table td { border: 1px solid var(--border); padding: 0.35rem 0.8rem; text-align: left; }
+.highlight th, .highlight td { background: var(--chart-accent); color: var(--surface); font-weight: 700; }

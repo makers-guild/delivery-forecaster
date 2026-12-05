@@ -1,0 +1,8 @@
+.figure { margin: 1rem 0; }
+.svg { width: 100%; height: auto; max-width: 40rem; }
+.axis { stroke: var(--chart-grid); }
+.tick { fill: var(--text-muted); font-size: 10px; }
+.bar { fill: var(--chart-muted-1); }
+.barMarker { fill: var(--chart-accent); }
+.legend { color: var(--text-muted); font-size: 0.9rem; }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; background: var(--chart-accent); vertical-align: middle; }
