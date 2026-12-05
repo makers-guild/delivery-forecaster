@@ -23,8 +23,7 @@ export function parseCsv(text: string): ParsedCsv {
   let line = 1;
   let start: number | null = null;
   const starts: number[] = [];
-  // eslint-disable-next-line no-irregular-whitespace
-  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text; //﻿/, '');
+  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const endRow = () => {
     row.push(field);
     field = '';
