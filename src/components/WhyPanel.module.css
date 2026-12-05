@@ -1,0 +1,15 @@
+.panel { margin: 1.5rem 0; }
+.svg { width: 100%; height: auto; max-width: 40rem; }
+.tick { fill: var(--text-muted); font-size: 10px; }
+.bar { fill: var(--chart-muted-1); }
+.barLate { fill: var(--chart-muted-1); opacity: 0.5; }
+.marker { stroke: var(--chart-accent); stroke-width: 2; }
+.status { color: var(--text-muted); }
+.button { font: inherit; padding: 0.4rem 0.9rem; cursor: pointer; }
+.button:focus-visible, .details summary:focus-visible { outline: 3px solid var(--chart-accent); outline-offset: 2px; }
+.details { margin-top: 1rem; }
+.table { border-collapse: collapse; margin-top: 0.5rem; }
+.table th, .table td { border: 1px solid var(--chart-grid); padding: 0.2rem 0.6rem; text-align: left; }
+@media (prefers-reduced-motion: reduce) {
+  .panel * { transition: none; animation: none; }
+}

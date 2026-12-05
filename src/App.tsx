@@ -6,6 +6,7 @@ import { ResultsPanel } from './components/ResultsPanel.js';
 import { RunChart } from './components/RunChart.js';
 import { ShareBar } from './components/ShareBar.js';
 import { WeeklyTable } from './components/WeeklyTable.js';
+import { WhyPanel } from './components/WhyPanel.js';
 import { healthChecks } from './engine/health.js';
 import { selectSample, weekStart } from './engine/history.js';
 import type { WeekCount } from './engine/types.js';
@@ -203,6 +204,8 @@ export function App({ runner, today }: AppProps = {}) {
         />
         {forecast.result && <ShareBar scenario={scenario} result={forecast.result} warnings={warnings} />}
       </section>
+
+      <WhyPanel />
     </main>
   );
 }

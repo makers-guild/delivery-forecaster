@@ -65,6 +65,12 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'When Will It Be Done?' })).toBeTruthy();
   });
 
+  it('shows the Why this works panel (AC-23)', () => {
+    render(<App runner={makeRunner().runner} today={TODAY} />);
+    expect(screen.getByRole('heading', { name: 'Why this works' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Replay' })).toBeTruthy();
+  });
+
   it('forecasts from a demo dataset and shows the run chart (AC-12)', async () => {
     const { runner, jobs, settle } = makeRunner();
     render(<App runner={runner} today={TODAY} />);
