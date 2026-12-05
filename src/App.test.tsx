@@ -332,6 +332,80 @@ describe('accessibility (AC-29)', () => {
       audit();
     }
   });
+
+  it('every control stays named after saving a scenario and opening the weekly table (AC-29, AC-26)', async () => {
+    localStorage.clear();
+    const { runner, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await settle();
+    await sentence();
+    fireEvent.change(screen.getByLabelText('Scenario name'), { target: { value: 'Steady' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save current scenario' }));
+    audit();
+    fireEvent.click(screen.getByRole('tab', { name: 'Weekly table' }));
+    audit();
+    localStorage.clear();
+  });
+
+  it('every input has a visible or visually hidden label that is not empty (AC-29)', async () => {
+    const { runner, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await settle();
+    await sentence();
+    const inputs = Array.from(document.querySelectorAll('input, select, textarea'));
+    expect(inputs.length).toBeGreaterThan(3);
+    const missing = inputs.filter((el) => !nameOf(el)).map((el) => el.outerHTML.slice(0, 120));
+    expect(missing).toEqual([]);
+  });
+
+  it('the run chart weeks are keyboard operable: Enter excludes and Space includes (AC-29, AC-14)', async () => {
+    const { runner, jobs, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await waitFor(() => expect(lastSample(jobs)).toEqual(STEADY));
+    await settle();
+    await sentence();
+    const week = screen.getByTestId('week-3');
+    expect(week.getAttribute('role')).toBe('button');
+    expect(week.getAttribute('tabindex')).toBe('0');
+    fireEvent.keyDown(week, { key: 'Enter' });
+    await waitFor(() => expect(lastSample(jobs)).toEqual(expectedSample(STEADY, 0, 19, [3])));
+    fireEvent.keyDown(week, { key: ' ' });
+    await waitFor(() => expect(lastSample(jobs)).toEqual(STEADY));
+    await settle();
+  });
+
+  it('the week toggles and tabs are all keyboard reachable (tabindex 0, or a native button) (AC-29)', async () => {
+    const { runner, jobs, settle } = makeRunner();
+    render(<App runner={runner} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    await waitFor(() => expect(lastSample(jobs)).toEqual(STEADY));
+    await settle();
+    await sentence();
+    const weeks = Array.from(document.querySelectorAll('[data-testid^="week-"]'));
+    expect(weeks.length).toBe(STEADY.length);
+    const unreachable = weeks.filter((w) => w.getAttribute('tabindex') !== '0').map((w) => w.getAttribute('data-testid'));
+    expect(unreachable).toEqual([]);
+    for (const t of screen.getAllByRole('tab')) expect(t.tagName).toBe('BUTTON');
+  });
+});
+
+describe('responsiveness while the worker runs (AC-7)', () => {
+  it('the UI stays usable while a 10,000-run forecast is still pending', async () => {
+    // A runner that never answers: the forecast stays "running", like a slow worker.
+    const pending: ForecastRunner = { run: () => new Promise(() => {}), dispose: () => {} };
+    render(<App runner={pending} today={TODAY} />);
+    fireEvent.click(screen.getByRole('button', { name: /Load Steady Squad/ }));
+    expect(await screen.findByText('Running the forecast…')).toBeTruthy();
+    // Other controls still respond while the run is pending.
+    fireEvent.click(screen.getByRole('tab', { name: 'CSV' }));
+    expect(screen.getByRole('tab', { name: 'CSV' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '9' } });
+    expect((screen.getByLabelText('Seed') as HTMLInputElement).value).toBe('9');
+    expect(screen.getByText('Running the forecast…')).toBeTruthy();
+  });
 });
 
 describe('performance (AC-7)', () => {
