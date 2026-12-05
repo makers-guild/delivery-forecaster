@@ -160,7 +160,7 @@ describe('simulateA', () => {
       seed: 1,
       growth: { low: 5, high: 15 },
     });
-    expect(performance.now() - t).toBeLessThan(800);
+    expect(performance.now() - t).toBeLessThan(500);
   });
 });
 
